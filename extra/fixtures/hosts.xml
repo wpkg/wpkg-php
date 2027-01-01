@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hosts:wpkg xmlns:hosts="http://www.wpkg.org/hosts">
+  <host name="demo" profile-id="desktop"/>
+</hosts:wpkg>

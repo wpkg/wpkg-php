@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package id="editor" name="Editor" revision="1">
+  <install cmd="setup.exe /quiet"><exit code="0"/></install>
+</package>

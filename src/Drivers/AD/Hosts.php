@@ -10,17 +10,11 @@ class Hosts extends \WPKG\Hosts implements \WPKG\Interfaces\Hosts
     use Config, AD;
 
     /**
-     * A list of computers
-     * @var array
-     */
-    private $_adldap_hosts;
-
-    /**
      * Hosts constructor.
      *
      * @param   array $config
      */
-    public function __construct(array $config = [])
+    public function __construct(#[\SensitiveParameter] array $config = [])
     {
         if (!empty($config)) {
             $this->setConfig($config);
@@ -36,27 +30,19 @@ class Hosts extends \WPKG\Hosts implements \WPKG\Interfaces\Hosts
 
     public function import()
     {
-        // Connect to AD server
-        if (empty($this->_adldap)) $this->connect();
+        $connection = $this->connection ??= $this->connect();
+        $computers = $connection->query()
+            ->whereEquals('objectClass', 'computer')
+            ->select(['dNSHostName'])
+            ->paginate();
 
-        // Get computers from LDAP
-        $this->_adldap_hosts = $this->_adldap->search()->computers()->get();
-
-        // Set computer to list
-        foreach ($this->_adldap_hosts as $computer) {
-            // Get all groups of this computer
-            //$groups = $computer->memberOf();
-
-            // Let's create new host object
-            $host = new Host();
-            $host
-                ->with('name', $computer->getDnsHostName())
-                ->with('profile-id', 'default');
-
-            // Add host to list
-            $this->setHost($host);
+        foreach ($computers as $computer) {
+            $name = $computer['dnshostname'][0] ?? null;
+            if (!is_string($name) || $name === '') {
+                continue;
+            }
+            $this->setHost((new Host())->with('name', $name)->with('profile-id', 'default'));
         }
         return $this;
     }
-
 }

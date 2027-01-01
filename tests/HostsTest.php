@@ -2,65 +2,18 @@
 
 use PHPUnit\Framework\TestCase;
 
-class HostsTest extends TestCase
+final class HostsTest extends TestCase
 {
-    public $path = __DIR__ . '/../extra/tmp';
-
-    public function test__construct()
-    {
-        try {
-            $hosts = new Hosts();
-            $this->assertTrue(is_object($hosts));
-        } catch (\Exception $e) {
-            $this->assertContains('Must be initialized ', $e->getMessage());
-        }
-    }
-
-    public function testAdd()
+    public function testCollectionLookupsUseOnlyTheName(): void
     {
         $hosts = new Hosts();
-
-        $host = new Host();
-        $host->name = 'test1';
-        $host->profileId = 'profile1';
-
-        $this->assertTrue(is_object($hosts->set($host)));
+        self::assertSame([], $hosts->getHost());
+        self::assertFalse($hosts->getHost('missing'));
+        self::assertSame($hosts, $hosts->setHost((new Host())->with('name', 'first')->with('profile-id', 'default')));
+        $hosts->setHost((new Host())->with('name', '0'));
+        self::assertSame(0, $hosts->getHost('first'));
+        self::assertSame(1, $hosts->getHost('0'));
+        self::assertFalse($hosts->getHost('FIRST'));
+        self::assertSame(['host' => [['name' => 'first', 'profile-id' => 'default'], ['name' => '0']]], $hosts->getHost());
     }
-
-    public function testGet()
-    {
-        $hosts = new Hosts();
-
-        $h1 = new Host();
-        $h1->name = 'test1';
-        $h1->profileId = 'profile1';
-
-        $hosts->set($h1);
-        $this->assertTrue(is_object($hosts->get('test1')));
-        $this->assertEquals('profile1', $hosts->get('test1')->profileId);
-
-        $h2 = new Host();
-        $h2->name = 'test2';
-        $h2->profileId = ['one', 'two', 'three'];
-
-        $hosts->set($h2);
-        $this->assertTrue(is_object($hosts->get('test2')));
-        $this->assertEquals(['one', 'two', 'three'], $hosts->get('test2')->profileId);
-
-        $this->assertTrue(is_array($hosts->get()));
-        $this->assertEquals(2, count($hosts->get()));
-    }
-
-    public function testBuild()
-    {
-        $hosts = new Hosts();
-
-        $host = new Host();
-        $host->name = 'test1';
-        $host->profileId = 'profile1';
-
-        $hosts->set($host);
-        $this->assertTrue(is_object($hosts->build()));
-    }
-
 }

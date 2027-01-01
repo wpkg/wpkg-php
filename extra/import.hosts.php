@@ -7,7 +7,7 @@ use \WPKG\Drivers\XMLImport;
 $_import = new XMLImport();
 
 // Content of hosts file
-$_file = file_get_contents(__DIR__. '/../vendor/wpkg/wpkg-js/hosts.xml');
+$_file = file_get_contents(__DIR__. '/fixtures/hosts.xml');
 
 // Read and parse file to normal format
 $_hosts = $_import->import($_file);

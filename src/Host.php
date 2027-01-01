@@ -17,7 +17,7 @@ class Host extends Hosts implements Interfaces\Host
      */
     public function getCurrent(): array
     {
-        return $this->_hosts['host'][0];
+        return $this->_hosts['host'][0] ?? [];
     }
 
     /**
@@ -26,7 +26,7 @@ class Host extends Hosts implements Interfaces\Host
      * @param   string|null $key
      * @return  mixed
      */
-    public function getParam(string $key = null)
+    public function getParam(?string $key = null)
     {
         // Default result
         $result = false;
@@ -35,13 +35,13 @@ class Host extends Hosts implements Interfaces\Host
             if (!empty($key)) {
                 // Check parameters
                 ArrayException::keyAllowed($key, Host::KEYS);
-                ArrayException::keyDefined($key, $this->_hosts['host'][0]);
+                ArrayException::keyDefined($key, $this->getCurrent());
 
                 // Return value from array
                 $result = $this->_hosts['host'][0][$key];
             } else {
                 // Return all values from array
-                $result = $this->_hosts['host'][0];
+                $result = $this->getCurrent();
             }
         } catch (ArrayException $e) {}
 

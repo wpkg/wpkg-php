@@ -13,7 +13,7 @@ trait Config
      *
      * @param   array $config
      */
-    public function setConfig(array $config)
+    public function setConfig(#[\SensitiveParameter] array $config)
     {
         $this->_config = $config;
     }
@@ -24,10 +24,10 @@ trait Config
      * @param   string|null $name - Name of parameter which should be returned
      * @return  string|array
      */
-    public function getConfig(string $name = null)
+    public function getConfig(?string $name = null)
     {
         return empty($name)
             ? $this->_config
-            : $this->_config[$name];
+            : $this->_config[$name] ?? null;
     }
 }

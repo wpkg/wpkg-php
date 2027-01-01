@@ -16,6 +16,6 @@ interface Packages
      * @param   string $package_id
      * @return  mixed - Return array of packages or single profile
      */
-    public function getPackage(string $package_id = null);
+    public function getPackage(?string $package_id = null);
 
 }

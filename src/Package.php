@@ -17,7 +17,7 @@ class Package extends Packages implements Interfaces\Package
      */
     public function getCurrent(): array
     {
-        return $this->_packages['package'][0];
+        return $this->_packages['package'][0] ?? [];
     }
 
     /**
@@ -47,7 +47,7 @@ class Package extends Packages implements Interfaces\Package
      * @param   string|null $key
      * @return  mixed
      */
-    public function getParam(string $key = null)
+    public function getParam(?string $key = null)
     {
         // Default result
         $result = false;
@@ -56,13 +56,13 @@ class Package extends Packages implements Interfaces\Package
             if (!empty($key)) {
                 // Check parameters
                 ArrayException::keyAllowed($key, Package::KEYS);
-                ArrayException::keyDefined($key, $this->_packages['package'][0]);
+                ArrayException::keyDefined($key, $this->getCurrent());
 
                 // Return value from array
                 $result = $this->_packages['package'][0][$key];
             } else {
                 // Return all values from array
-                $result = $this->_packages['package'][0];
+                $result = $this->getCurrent();
             }
         } catch (ArrayException $e) {}
 
@@ -78,7 +78,7 @@ class Package extends Packages implements Interfaces\Package
      * @param   null|string $arch - Architecture of processor ['x86', 'x64'...]
      * @return  \WPKG\Interfaces\Package
      */
-    public function withVariable(string $name, string $value, string $os = null, string $arch = null): Interfaces\Package
+    public function withVariable(string $name, string $value, ?string $os = null, ?string $arch = null): Interfaces\Package
     {
         $array = [
             'name' => $name,
@@ -99,7 +99,7 @@ class Package extends Packages implements Interfaces\Package
      */
     public function getVariables(): array
     {
-        return $this->_packages['package'][0]['variables'];
+        return $this->_packages['package'][0]['variables'] ?? [];
     }
 
     /**
@@ -111,11 +111,11 @@ class Package extends Packages implements Interfaces\Package
      * @param   null|\WPKG\Interfaces\PackageCheckExits $exits - List of exit codes, look at \WPKG\PackageCheckExits class for this
      * @return  \WPKG\Interfaces\Package
      */
-    public function withCommand(string $type, string $cmd = null, $include = null, Interfaces\PackageCheckExits $exits = null): Interfaces\Package
+    public function withCommand(string $type, ?string $cmd = null, $include = null, ?Interfaces\PackageCheckExits $exits = null): Interfaces\Package
     {
         $array = [];
-        if (!empty($cmd)) $array['cmd'] = $cmd;
-        if (!empty($include)) $array['include'] = $include;
+        if ($cmd !== null) $array['cmd'] = $cmd;
+        if ($include !== null) $array['include'] = $include;
         if (!empty($exits)) $array['exits'] = $exits->get();
 
         $this->_packages['package'][0]['commands'][$type][] = $array;
@@ -129,11 +129,11 @@ class Package extends Packages implements Interfaces\Package
      * @param   string|null $type
      * @return  array
      */
-    public function getCommand(string $type = null): array
+    public function getCommand(?string $type = null): array
     {
         return empty($type)
-            ? $this->_packages['package'][0]['commands']
-            : $this->_packages['package'][0]['commands'][$type];
+            ? ($this->_packages['package'][0]['commands'] ?? [])
+            : ($this->_packages['package'][0]['commands'][$type] ?? []);
     }
 
     /**
@@ -145,7 +145,7 @@ class Package extends Packages implements Interfaces\Package
      * @param   string $value
      * @return  \WPKG\Interfaces\Package
      */
-    public function withCheck(string $type, string $condition, string $path, string $value = null): Interfaces\Package
+    public function withCheck(string $type, string $condition, string $path, ?string $value = null): Interfaces\Package
     {
         $array = [
             'condition' => $condition,
@@ -153,7 +153,7 @@ class Package extends Packages implements Interfaces\Package
         ];
 
         // Value may be not set
-        if (!empty($value)) $array['value'] = $value;
+        if ($value !== null) $array['value'] = $value;
 
         // Put new check into checks of current package
         $this->_packages['package'][0]['checks'][$type][] = $array;
@@ -167,11 +167,11 @@ class Package extends Packages implements Interfaces\Package
      * @param   string|null $type
      * @return  array
      */
-    public function getCheck(string $type = null): array
+    public function getCheck(?string $type = null): array
     {
         return empty($type)
-            ? $this->_packages['package'][0]['checks']
-            : $this->_packages['package'][0]['checks'][$type];
+            ? ($this->_packages['package'][0]['checks'] ?? [])
+            : ($this->_packages['package'][0]['checks'][$type] ?? []);
     }
 
     /**
@@ -193,7 +193,7 @@ class Package extends Packages implements Interfaces\Package
      */
     public function getInclude(): array
     {
-        return $this->_packages['include'];
+        return $this->_packages['include'] ?? [];
     }
 
 }

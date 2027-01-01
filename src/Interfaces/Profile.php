@@ -39,7 +39,7 @@ interface Profile
      * @param   string|null $key - Key name
      * @return  mixed
      */
-    public function getParam(string $key = null);
+    public function getParam(?string $key = null);
 
     /**
      * Add (replace if exist) some parameter of current profile

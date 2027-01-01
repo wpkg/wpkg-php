@@ -2,9 +2,11 @@
 
 # WPKG XML configuration generator
 
-Library written on PHP7 for generating XML files with configuration for WPKG installer.
+A PHP library for importing and generating WPKG configuration files. This branch supports PHP 8.2, 8.3, 8.4 and 8.5 with DOM, libxml and LDAP enabled.
 
-    composer require drteam/wpkg-php
+    composer require wpkg/wpkg-php
+
+The PHP library is MIT-licensed. The bundled WPKG XML schemas are third-party GPL resources; see their [version, origin and license](resources/xsd/README.md).
 
 Check [links](#some-links) for more info about WPKG.
 
@@ -29,6 +31,8 @@ look at [WPKG-AD project](https://github.com/wpkg/wpkg-php-ad), which based on t
         - [Packages.xml file](#packagesxml-file)
 - [How to import existed XML](#how-to-import-existed-xml)
     - [Import Config.xml file](#import-configxml-file)
+- [Development checks](#development-checks)
+- [Compatibility notes](#compatibility-notes)
 - [Get Support](#get-support)
 - [Some links](#some-links)
 
@@ -74,13 +78,13 @@ Result of execution:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<config xmlns:profiles="http://www.wpkg.org/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.wpkg.org/config xsd/config.xsd">
-  <languages>
-    ... a lot of lines with translations ...
-  </languages>
+<config xmlns="http://www.wpkg.org/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.wpkg.org/config xsd/config.xsd">
   <param name="wpkg_base" value="http://example.com"/>
   <param name="quitonerror" value="true"/>
   <param name="debug" value="true"/>
+  <languages>
+    ... translations ...
+  </languages>
   <variables>
     <variable name="PROG_FILES32" value="%ProgramFiles%" architecture="x86"/>
     <variable name="PROG_FILES32" value="%ProgramFiles(x86)%" architecture="x64"/>
@@ -159,8 +163,8 @@ And in result must be:
 ```xml
 <hosts:wpkg xmlns:hosts="http://www.wpkg.org/hosts" xmlns:wpkg="http://www.wpkg.org/wpkg" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.wpkg.org/hosts xsd/hosts.xsd">
   <host name="host1" profile-id="profile1">
-    <profile profile-id="profile2"/>
-    <profile profile-id="profile3"/>
+    <profile id="profile2"/>
+    <profile id="profile3"/>
   </host>
 </hosts:wpkg>
 ```
@@ -213,8 +217,8 @@ Result file *hosts.xml* into the **wpkg_path** folder
 <hosts:wpkg xmlns:hosts="http://www.wpkg.org/hosts" xmlns:wpkg="http://www.wpkg.org/wpkg" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.wpkg.org/hosts xsd/hosts.xsd">
   <host name="host1" profile-id="profile1"/>
   <host name="host2" profile-id="profile1">
-    <profile profile-id="profile2"/>
-    <profile profile-id="profile3"/>
+    <profile id="profile2"/>
+    <profile id="profile3"/>
   </host>
   <host name="host3" profile-id="profile3"/>
 </hosts:wpkg>
@@ -222,8 +226,9 @@ Result file *hosts.xml* into the **wpkg_path** folder
 
 ### Computers from Active Directory
 
-This class based on [adLdap library](https://github.com/adldap/adLDAP),
-so you can use any configuration parameters from this library.
+The importer uses [LdapRecord](https://ldaprecord.com/) and reads computer DNS names with paged LDAP queries. Computers without a DNS name are skipped and the `default` profile is assigned to the other computers.
+
+The legacy settings `domain_controllers`, `admin_username`, `admin_password`, `base_dn`, `account_suffix` and `ad_port` still work. You can also use `hosts`, `username`, `password` and `port`. For encrypted LDAP connections use `use_ssl` for LDAPS or `use_tls`/`use_starttls` for StartTLS, and configure certificate trust on the PHP host. Do not send credentials over plaintext LDAP. Directory and configuration errors propagate as exceptions.
 
 Basic usage:
 
@@ -441,14 +446,14 @@ Result:
     <variable name="PROG_FILES32" value="%ProgramFiles(x86)%" architecture="x64"/>
     <variable name="DESKTOP" value="%ALLUSERSPROFILE%\Desktop" os="Windows xp"/>
     <commands>
-      <command type="install" cmd='msiexec /i /qn "%SOFTWARE%\path\to\msi"' include="test">
+      <command type="install" cmd="msiexec /i /qn &quot;%SOFTWARE%\path\to\msi&quot;" include="test">
         <exit code="0"/>
         <exit code="3010" reboot="true"/>
         <exit code="any"/>
         <exit code="2"/>
       </command>
-      <command type="remove" cmd='msiexec /x /qn "%SOFTWARE%\path\to\msi"'/>
-      <command type="upgrade" cmd='msiexec /i /qn "%SOFTWARE%\path\to\msi"'/>
+      <command type="remove" cmd="msiexec /x /qn &quot;%SOFTWARE%\path\to\msi&quot;"/>
+      <command type="upgrade" cmd="msiexec /i /qn &quot;%SOFTWARE%\path\to\msi&quot;"/>
       <command type="downgrade" include="remove"/>
       <command type="downgrade" include="install"/>
     </commands>
@@ -588,6 +593,35 @@ print_r($_hosts);
 Now inside `$_hosts` variable you can find the [\WPKG\Hosts](#hostsxml-file) object with all hosts which was imported.
 
 Same operation for all other configurations, library can check which config you are loaded.
+
+# Development checks
+
+```sh
+composer validate --strict
+composer update --no-interaction --prefer-dist
+composer check-platform-reqs
+composer audit --locked --abandoned=fail
+composer test
+```
+
+PHPUnit checks the object model, XML round trips against all four bundled schemas, unsafe XML handling, serialization, and LDAP configuration and search with local test doubles. None of the tests need a real LDAP server or execute WPKG command strings.
+
+Run Infection with PHP 8.5 and Xdebug. It uses two workers and measures the entire `src/` tree. CI requires at least 92% overall MSI and 93% covered MSI; timeouts count as escaped mutants. The library's dependencies are resolved afresh on each PHP version, while the separate mutation tool uses `tools/infection/composer.lock`.
+
+```sh
+composer -d tools/infection install --no-interaction --prefer-dist
+composer -d tools/infection audit --locked --abandoned=fail
+mkdir -p .infection/tmp
+XDEBUG_MODE=coverage php tools/infection/vendor/bin/infection --threads=2 --no-progress
+```
+
+# Compatibility notes
+
+- The model classes, fluent methods and `show()` formats remain available. Collection lookup by name or ID returns the matching zero-based index or `false`. Empty collections and missing command/check lists return `[]`.
+- XML output uses standard attribute escaping and schema-compatible namespaces, element order and host profile references. Compare parsed XML rather than the spelling of quotes or entities. The four `XSD` constants point to files inside the installed package, not `vendor/wpkg/wpkg-js`.
+- `XMLImport` expects XML text, not a filename or URL. It returns `false` for an unknown document type and throws `InvalidArgumentException` for malformed XML, DTDs or unsupported required field values. It maps WPKG fields into the existing model, not an arbitrary lossless XML tree; custom configuration translations are not imported.
+- YAML is emitted by Symfony YAML without `ext-yaml`. The data and root keys are preserved, but whitespace and quoting may differ. The JSON driver reports encoding errors as `JsonException`.
+- `ADImport` accepts `hosts` case-insensitively and rejects other modes with `InvalidArgumentException`. The settings above are supported for host import; adLDAP-specific customization hooks are not supported. If you set a custom language path with `Languages`, point it only at trusted PHP translation files; traversal and missing names are rejected.
 
 # Get Support!
 

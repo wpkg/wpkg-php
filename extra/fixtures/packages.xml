@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<packages:packages xmlns:packages="http://www.wpkg.org/packages">
+  <package id="editor" name="Editor" revision="1"/>
+  <package id="tools" name="Tools" revision="1"/>
+</packages:packages>

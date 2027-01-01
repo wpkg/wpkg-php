@@ -31,13 +31,19 @@ class Packages extends WPKG implements Interfaces\Packages
      * Get package by package-id or all packages
      *
      * @param   string $package_id
-     * @return  mixed - Return array of packages or single profile
+     * @return array|int|false Collection, matching index, or false if not found.
      */
-    public function getPackage(string $package_id = null)
+    public function getPackage(?string $package_id = null)
     {
-        return !empty($package_id)
-            ? array_search(['id' => $package_id], $this->_packages['package'])
-            : $this->_packages;
+        if ($package_id === null || $package_id === '') {
+            return $this->_packages;
+        }
+        foreach ($this->_packages['package'] ?? [] as $index => $item) {
+            if (($item['id'] ?? null) === $package_id) {
+                return $index;
+            }
+        }
+        return false;
     }
 
     /**
