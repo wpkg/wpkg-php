@@ -3,3 +3,6 @@
 /composer.lock
 /extra/tmp/
 /extra/adldap.php
+/.phpunit.cache/
+/.infection/
+/tools/infection/vendor/

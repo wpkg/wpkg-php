@@ -17,6 +17,6 @@ class JSON implements Export
         $array = [strtolower($mode) => $array];
 
         // Create valid JSON object
-        return json_encode($array);
+        return json_encode($array, JSON_THROW_ON_ERROR);
     }
 }

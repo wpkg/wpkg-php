@@ -2,67 +2,52 @@
 
 use PHPUnit\Framework\TestCase;
 
-class PackageTest extends TestCase
+final class PackageTest extends TestCase
 {
-    public function test__construct()
-    {
-        try {
-            $package = new Package();
-            $this->assertTrue(is_object($package));
-        } catch (\Exception $e) {
-            $this->assertContains('Must be initialized ', $e->getMessage());
-        }
-    }
-
-    public function testSetGetVariable()
+    public function testPackageStoresOptionalFieldsAndKeepsExplicitZero(): void
     {
         $package = new Package();
-        $package->setVariable('test', 'value');
-        $this->assertTrue(is_array($package->getVariables()));
-        $this->assertEquals(count($package->getVariables()), 1);
-        $this->assertEquals($package->getVariables('test'), 'value');
-    }
+        self::assertSame([], $package->getCurrent());
+        self::assertSame([], $package->getVariables());
+        self::assertSame([], $package->getInclude());
+        self::assertSame([], $package->getCommand());
+        self::assertSame([], $package->getCheck('unknown'));
+        self::assertFalse($package->getParam('revision'));
+        self::assertSame($package, $package->with('id', 'editor')->with('revision', '7')->with('ignored', 'x'));
+        self::assertSame('7', $package->getParam('revision'));
+        self::assertFalse($package->getParam('ignored'));
+        $exits = new PackageCheckExits();
+        self::assertSame($exits, $exits->add('0', false));
+        $exits->add('2', true)->add('3');
+        self::assertSame($package, $package->withCommand('install', '0', 'setup', $exits));
+        $package->withCommand('remove')->withCheck('file', 'exists', 'editor.exe', '0')->withCheck('file', 'exists', 'helper.exe');
+        $package->withVariable('DIR', 'C:\\App', 'Windows', 'x64')->withVariable('ENV', '0')->withInclude('helper');
 
-    public function testSetGetCommand()
-    {
-        $package = new Package();
-        $package->setCommand('install', 'ping 8.8.8.8');
-        $package->setCommand('install', 'test', 'include');
-        $package->setCommand('update', 'test2', ['test1', 'test2']);
-        $package->setCommand('update', 'test', 'include', [0, 3010 => true, 'any', 2]);
-        $package->setCommand('uninstall', 'bb');
+        self::assertSame([
+            'install' => [['cmd' => '0', 'include' => 'setup', 'exits' => [
+                ['code' => '0', 'reboot' => false], ['code' => '2', 'reboot' => true], ['code' => '3'],
+            ]]],
+            'remove' => [[]],
+        ], $package->getCommand());
+        self::assertSame([['cmd' => '0', 'include' => 'setup', 'exits' => $exits->get()]], $package->getCommand('install'));
+        self::assertSame([], $package->getCommand('missing'));
+        self::assertSame([
+            ['condition' => 'exists', 'path' => 'editor.exe', 'value' => '0'],
+            ['condition' => 'exists', 'path' => 'helper.exe'],
+        ], $package->getCheck('file'));
+        self::assertSame(['file' => $package->getCheck('file')], $package->getCheck());
+        self::assertSame([
+            ['name' => 'DIR', 'value' => 'C:\\App', 'os' => 'Windows', 'architecture' => 'x64'],
+            ['name' => 'ENV', 'value' => '0'],
+        ], $package->getVariables());
+        self::assertSame(['helper'], $package->getInclude());
+        self::assertSame($package->getCurrent(), $package->getParam());
 
-        $this->assertTrue(is_array($package->getCommands()));
-        $this->assertEquals(count($package->getCommands()), 3);
-        $this->assertEquals(count($package->getCommands('install')), 2);
-        $this->assertEquals($package->getCommands('install')[0]['cmd'], 'ping 8.8.8.8');
-    }
-
-    public function testSetGetCheck()
-    {
-        $package = new Package();
-        $package->setCheck('install', 'a+b', 'c');
-        $package->setCheck('install', 'a+ab', 'ac');
-        $package->setCheck('update', 'a+c', 'b');
-        $package->setCheck('uninstall', 'a-b', 'z');
-
-        $this->assertTrue(is_array($package->getChecks()));
-        $this->assertEquals(count($package->getChecks()), 3);
-        $this->assertEquals(count($package->getChecks('install')), 2);
-        $this->assertEquals($package->getChecks('update')[0]['path'], 'b');
-    }
-
-    public function testBuild()
-    {
-        $package = new Package();
-        $package->id = 'test1';
-        $package->name = 'extra package';
-        $package->revision = '2';
-        $package->reboot = 'yep';
-        $package->priority = '999';
-        $package->execute = 'sometimes';
-
-        $this->assertTrue(is_object($package->build()));
-        $this->assertTrue(is_object($package->build(true)));
+        $packages = new Packages();
+        self::assertSame([], $packages->getPackage());
+        self::assertFalse($packages->getPackage('editor'));
+        self::assertSame($packages, $packages->setPackage($package));
+        self::assertSame(0, $packages->getPackage('editor'));
+        self::assertSame(['package' => [$package->getCurrent()]], $packages->getPackage());
     }
 }

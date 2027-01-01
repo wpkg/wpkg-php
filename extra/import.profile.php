@@ -7,7 +7,7 @@ use \WPKG\Drivers\XMLImport;
 $_import = new XMLImport();
 
 // Content of profiles file
-$_file = file_get_contents(__DIR__. '/../vendor/wpkg/wpkg-js/profiles.xml');
+$_file = file_get_contents(__DIR__. '/fixtures/profiles.xml');
 
 // Read and parse file to normal format
 $_profiles = $_import->import($_file);

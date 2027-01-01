@@ -17,7 +17,7 @@ class Profile extends Profiles implements Interfaces\Profile
      */
     public function getCurrent(): array
     {
-        return $this->_profiles['profile'][0];
+        return $this->_profiles['profile'][0] ?? [];
     }
 
     /**
@@ -26,7 +26,7 @@ class Profile extends Profiles implements Interfaces\Profile
      * @param   string|null $key - Key name
      * @return  mixed
      */
-    public function getParam(string $key = null)
+    public function getParam(?string $key = null)
     {
         // Default result
         $result = false;
@@ -35,13 +35,13 @@ class Profile extends Profiles implements Interfaces\Profile
             if (!empty($key)) {
                 // Check parameters
                 ArrayException::keyAllowed($key, Profile::KEYS);
-                ArrayException::keyDefined($key, $this->_profiles['profile'][0]);
+                ArrayException::keyDefined($key, $this->getCurrent());
 
                 // Return value from array
                 $result = $this->_profiles['profile'][0][$key];
             } else {
                 // Return all values from array
-                $result = $this->_profiles['profile'][0];
+                $result = $this->getCurrent();
             }
         } catch (ArrayException $e) {}
 

@@ -14,46 +14,23 @@ class XML implements Export
      */
     public function build(array $array, string $mode): string
     {
-        // Get parameters of current class
-        $driver = "WPKG\\Drivers\\XML\\$mode";
-        $driver = new $driver();
-
-        // Set root parameter
+        $driver = match ($mode) {
+            'Config' => XML\Config::class,
+            'Hosts' => XML\Hosts::class,
+            'Packages' => XML\Packages::class,
+            'Profiles' => XML\Profiles::class,
+            default => throw new \InvalidArgumentException('Unsupported WPKG XML mode.'),
+        };
         $root = [
             'rootElementName' => $driver::ROOT,
-            '_attributes' => $driver::ROOT_ATTRIBUTES
+            '_attributes' => $driver::ROOT_ATTRIBUTES,
         ];
 
-        // Serialization
-        $array = $this->serialize($array);
-
-        // Generate XML
-        $xml = ArrayToXml::convert($array, $root, true, 'UTF-8');
-
-        // Make more readable
-        return $this->prettify($xml);
-    }
-
-    /**
-     * Make XML more readable
-     *
-     * @param   string $xml - Plain text XML
-     * @return  string
-     */
-    private function prettify(string $xml): string
-    {
-        $dom = new \DOMDocument();
-        $dom->preserveWhiteSpace = false;
-        $dom->formatOutput = true;
-        $dom->loadXML($xml);
-
-        // Output XML
-        $out = $dom->saveXML();
-
-        // Special street magic, this line required for fix cmd="&quot; bug
-        $out = preg_replace(['/cmd="([^"]*)"/s', '/&quot;/s'], ['cmd=\'${1}\'', "\""], $out);
-
-        return $out;
+        $data = $this->serialize($array);
+        if ($mode === 'Config') {
+            $data = array_replace(array_intersect_key(array_flip(['param', 'languages', 'variables']), $data), $data);
+        }
+        return (new ArrayToXml($data, $root, true, 'UTF-8'))->prettify()->toXml();
     }
 
     /**
@@ -143,16 +120,17 @@ class XML implements Export
 
                 case ($a_key == 'host'):
                     foreach ($a_value as $v_key => $v_value) {
-                        if (!is_array($v_value['profile-id'])) {
+                        if (!is_array($v_value['profile-id'] ?? null)) {
                             $out[$a_key][$v_key]['_attributes'] = $v_value;
                         } else {
-                            $out[$a_key][$v_key]['_attributes'] = [
-                                'name' => $v_value['name'],
-                                'profile-id' => $v_value['profile-id'][0]
-                            ];
-                            unset($v_value['profile-id'][0]);
-                            foreach ($v_value['profile-id'] as $profile) {
-                                $out[$a_key][$v_key]['profile'][] = ['_attributes' => ['profile-id' => $profile]];
+                            $profiles = array_values($v_value['profile-id']);
+                            unset($v_value['profile-id']);
+                            if ($profiles !== []) {
+                                $v_value['profile-id'] = array_shift($profiles);
+                            }
+                            $out[$a_key][$v_key]['_attributes'] = $v_value;
+                            foreach ($profiles as $profile) {
+                                $out[$a_key][$v_key]['profile'][] = ['_attributes' => ['id' => $profile]];
                             }
                         }
                     }

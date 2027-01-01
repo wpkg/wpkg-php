@@ -72,7 +72,7 @@ interface Package
      * @param   string|null $key
      * @return  mixed
      */
-    public function getParam(string $key = null);
+    public function getParam(?string $key = null);
 
     /**
      * Set some variable
@@ -83,7 +83,7 @@ interface Package
      * @param   null|string $arch - Architecture of processor ['x86', 'x64'...]
      * @return  \WPKG\Interfaces\Package
      */
-    public function withVariable(string $name, string $value, string $os = null, string $arch = null): Package;
+    public function withVariable(string $name, string $value, ?string $os = null, ?string $arch = null): Package;
 
     /**
      * Get array of variables
@@ -101,7 +101,7 @@ interface Package
      * @param   null|PackageCheckExits $exits - List of exit codes [0, 3010 => true, 'any', 2]
      * @return  \WPKG\Interfaces\Package
      */
-    public function withCommand(string $type, string $cmd = null, $include = null, PackageCheckExits $exits = null): Package;
+    public function withCommand(string $type, ?string $cmd = null, $include = null, ?PackageCheckExits $exits = null): Package;
 
     /**
      * Get all commands or single command for current package
@@ -109,7 +109,7 @@ interface Package
      * @param   string|null $type
      * @return  array
      */
-    public function getCommand(string $type = null): array;
+    public function getCommand(?string $type = null): array;
 
     /**
      * Add some important check into array
@@ -120,7 +120,7 @@ interface Package
      * @param   string $value
      * @return  \WPKG\Interfaces\Package
      */
-    public function withCheck(string $type, string $condition, string $path, string $value = null): Package;
+    public function withCheck(string $type, string $condition, string $path, ?string $value = null): Package;
 
     /**
      * Get all checks or checks by some specific type
@@ -128,7 +128,7 @@ interface Package
      * @param   string|null $type
      * @return  array
      */
-    public function getCheck(string $type = null): array;
+    public function getCheck(?string $type = null): array;
 
     /**
      * Add includes of current package

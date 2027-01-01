@@ -22,11 +22,12 @@ class Languages
      * Language constructor.
      * @param string|null $path
      */
-    public function __construct(string $path = null)
+    public function __construct(?string $path = null)
     {
         // Overwrite path if set
-        if ($path != null) $this->setPath($path);
-        return $this;
+        if ($path !== null) {
+            $this->setPath($path);
+        }
     }
 
     /**
@@ -63,17 +64,18 @@ class Languages
      * @param string|null $name - Name of language
      * @return array
      */
-    public function load(string $name = null)
+    public function load(?string $name = null)
     {
-        $out = [];
-        if (empty($name)) {
-            foreach ($this->getLanguages() as $language) {
-                $out[] = include $this->getPath() . DIRECTORY_SEPARATOR . $language . '.php';
-            }
-        } else {
-            $out = include $this->getPath() . DIRECTORY_SEPARATOR . $name . '.php';
+        if ($name === null || $name === '') {
+            return array_map($this->load(...), $this->getLanguages());
         }
-        return $out;
+        if (!preg_match('/\A[A-Za-z0-9_-]+\z/', $name)) {
+            throw new \InvalidArgumentException('Invalid WPKG language name.');
+        }
+        $file = $this->getPath() . DIRECTORY_SEPARATOR . $name . '.php';
+        if (!is_file($file)) {
+            throw new \InvalidArgumentException('WPKG language file not found.');
+        }
+        return require $file;
     }
-
 }

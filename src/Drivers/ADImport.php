@@ -14,7 +14,7 @@ class ADImport implements Import
      * ADImport constructor.
      * @param array $config
      */
-    public function __construct(array $config = [])
+    public function __construct(#[\SensitiveParameter] array $config = [])
     {
         if (!empty($config)) $this->setConfig($config);
     }
@@ -27,14 +27,9 @@ class ADImport implements Import
      */
     public function import($mode)
     {
-        // Small fix of workmode
-        $mode = ucfirst(strtolower($mode));
-
-        // Choose the driver's mode for work
-        $class = "\\WPKG\\Drivers\\AD\\$mode";
-        $class = new $class($this->getConfig());
-
-        // Import values
-        return $class->import();
+        if (!is_string($mode) || strtolower($mode) !== 'hosts') {
+            throw new \InvalidArgumentException('Unsupported WPKG AD import mode.');
+        }
+        return (new AD\Hosts($this->getConfig()))->import();
     }
 }

@@ -12,7 +12,7 @@ class Profiles extends WPKG implements Interfaces\Profiles
      * Array of profiles
      * @var array
      */
-    protected $_profiles;
+    protected $_profiles = [];
 
     /**
      * Add new profile into the list
@@ -31,13 +31,19 @@ class Profiles extends WPKG implements Interfaces\Profiles
      * Get array of profiles or single profile
      *
      * @param   string|null $profile_id - Profile ID
-     * @return  array|\WPKG\Interfaces\Profile - Return array of profiles or single profile
+     * @return array|int|false Collection, matching index, or false if not found.
      */
-    public function getProfile(string $profile_id = null)
+    public function getProfile(?string $profile_id = null)
     {
-        return !empty($profile_id)
-            ? array_search(['id' => $profile_id], $this->_profiles['profile'])
-            : $this->_profiles;
+        if ($profile_id === null || $profile_id === '') {
+            return $this->_profiles;
+        }
+        foreach ($this->_profiles['profile'] ?? [] as $index => $item) {
+            if (($item['id'] ?? null) === $profile_id) {
+                return $index;
+            }
+        }
+        return false;
     }
 
     /**

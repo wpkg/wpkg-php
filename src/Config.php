@@ -63,7 +63,7 @@ class Config extends WPKG implements Interfaces\Config
      * @param   null|string $arch - Architecture of processor ['x86', 'x64'...]
      * @return  \WPKG\Interfaces\Config
      */
-    public function withVariable(string $name, string $value, string $os = null, string $arch = null): Interfaces\Config
+    public function withVariable(string $name, string $value, ?string $os = null, ?string $arch = null): Interfaces\Config
     {
         $array = [
             'name' => $name,
@@ -85,7 +85,7 @@ class Config extends WPKG implements Interfaces\Config
      */
     public function getVariables(): array
     {
-        return $this->_config['variables'];
+        return $this->_config['variables'] ?? [];
     }
 
     /**

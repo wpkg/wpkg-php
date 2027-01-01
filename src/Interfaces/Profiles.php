@@ -16,5 +16,5 @@ interface Profiles
      * @param   string|null $profile_id - Profile ID
      * @return  array|\WPKG\Interfaces\Profile - Return array of profiles or single profile
      */
-    public function getProfile(string $profile_id = null);
+    public function getProfile(?string $profile_id = null);
 }

@@ -1,6 +1,7 @@
 <?php namespace WPKG\Drivers;
 
-use \WPKG\Interfaces\Export;
+use Symfony\Component\Yaml\Yaml as SymfonyYaml;
+use WPKG\Interfaces\Export;
 
 class YAML implements Export
 {
@@ -16,10 +17,6 @@ class YAML implements Export
         // Set root parameter
         $array = [strtolower($mode) => $array];
 
-        // Create object of YAML driver
-        $yaml = new \EvilFreelancer\Yaml\Yaml();
-
-        // Generate YAML
-        return $yaml->set($array)->show();
+        return SymfonyYaml::dump($array, PHP_INT_MAX, 2);
     }
 }

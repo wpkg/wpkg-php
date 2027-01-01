@@ -16,7 +16,7 @@ class ArrayException extends Exceptions
     static function keyAllowed(string $key, array $array)
     {
         $line = implode(",", $array);
-        if (!in_array($key, $array)) {
+        if (!in_array($key, $array, true)) {
             throw new ArrayException("Key \"$key\" is not available in [$line] list.");
         }
     }

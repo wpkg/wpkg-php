@@ -16,6 +16,6 @@ interface PackageCheckExits
      * @param   bool|null $reboot
      * @return  \WPKG\Interfaces\PackageCheckExits
      */
-    public function add(string $code, bool $reboot = null): PackageCheckExits;
+    public function add(string $code, ?bool $reboot = null): PackageCheckExits;
 
 }

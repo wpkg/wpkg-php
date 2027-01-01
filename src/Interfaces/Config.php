@@ -549,5 +549,5 @@ interface Config
      * @param   null|string $arch - Architecture of processor ['x86', 'x64'...]
      * @return  \WPKG\Interfaces\Config
      */
-    public function withVariable(string $name, string $value, string $os = null, string $arch = null): Config;
+    public function withVariable(string $name, string $value, ?string $os = null, ?string $arch = null): Config;
 }

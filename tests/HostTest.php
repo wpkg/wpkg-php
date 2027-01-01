@@ -2,31 +2,16 @@
 
 use PHPUnit\Framework\TestCase;
 
-class HostTest extends TestCase
+final class HostTest extends TestCase
 {
-    public $path = __DIR__ . '/../extra/tmp';
-
-    public function test__construct()
-    {
-        try {
-            $host = new Host();
-            $this->assertTrue(is_object($host));
-        } catch (\Exception $e) {
-            $this->assertContains('Must be initialized ', $e->getMessage());
-        }
-    }
-
-    public function testBuild()
+    public function testFluentAttributesAndUnknownKeys(): void
     {
         $host = new Host();
-        $host->name = 'test1';
-        $host->profileId = 'profile1';
-        $this->assertTrue(is_object($host->build()));
-        $this->assertTrue(is_object($host->build(true)));
-
-        $host = new Host();
-        $host->name = 'test1';
-        $host->profileId = ['profile1', 'profile2'];
-        $this->assertTrue(is_object($host->build()));
+        self::assertSame([], $host->getParam());
+        self::assertFalse($host->getParam('name'));
+        self::assertSame($host, $host->with('name', 'workstation')->with('profile-id', 'default')->with('ignored', 'value'));
+        self::assertSame('workstation', $host->getParam('name'));
+        self::assertSame(['name' => 'workstation', 'profile-id' => 'default'], $host->getCurrent());
+        self::assertFalse($host->getParam('ignored'));
     }
 }

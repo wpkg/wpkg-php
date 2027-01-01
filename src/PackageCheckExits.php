@@ -23,6 +23,14 @@ class PackageCheckExits implements Interfaces\PackageCheckExits
         return $this->_exits;
     }
 
+    /** @internal XML supports named reboot modes in addition to booleans. */
+    public static function fromImportedCodes(array $exits): self
+    {
+        $result = new self();
+        $result->_exits = $exits;
+        return $result;
+    }
+
     /**
      * Add some parameter of exits
      *
@@ -30,10 +38,10 @@ class PackageCheckExits implements Interfaces\PackageCheckExits
      * @param   bool|null $reboot
      * @return  \WPKG\Interfaces\PackageCheckExits
      */
-    public function add(string $code, bool $reboot = null): Interfaces\PackageCheckExits
+    public function add(string $code, ?bool $reboot = null): Interfaces\PackageCheckExits
     {
         $array = ['code' => $code];
-        if (!empty($reboot)) $array['reboot'] = $reboot;
+        if ($reboot !== null) $array['reboot'] = $reboot;
 
         // Add value into the array
         $this->_exits[] = $array;

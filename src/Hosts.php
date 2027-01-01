@@ -12,7 +12,7 @@ class Hosts extends WPKG implements Interfaces\Hosts
      * Array of hosts
      * @var array
      */
-    protected $_hosts;
+    protected $_hosts = [];
 
     /**
      * Add new host into the list
@@ -31,13 +31,19 @@ class Hosts extends WPKG implements Interfaces\Hosts
      * Get array of hosts or single host
      *
      * @param string|null $hostname
-     * @return array|Host - Return array of hosts or single host
+     * @return array|int|false Collection, matching index, or false if not found.
      */
-    public function getHost(string $hostname = null)
+    public function getHost(?string $hostname = null)
     {
-        return !empty($hostname)
-            ? array_search(['name' => $hostname], $this->_hosts['host'])
-            : $this->_hosts;
+        if ($hostname === null || $hostname === '') {
+            return $this->_hosts;
+        }
+        foreach ($this->_hosts['host'] ?? [] as $index => $item) {
+            if (($item['name'] ?? null) === $hostname) {
+                return $index;
+            }
+        }
+        return false;
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php namespace WPKG;
 
-use WPKG\Exceptions\ArrayException;
+use WPKG\Drivers\JSON;
+use WPKG\Drivers\XML;
+use WPKG\Drivers\YAML;
 
 class WPKG
 {
@@ -17,27 +19,17 @@ class WPKG
      * @param   string $mode - Work mode
      * @return  mixed
      */
-    public function build(array $array, string $type = 'xml', string $mode)
+    public function build(array $array, string $type = 'xml', string $mode = 'Config')
     {
-        // To lowercase
-        $type = strtolower($type);
-        $factory = false;
-
-        try {
-            // Check parameters
-            ArrayException::keyAllowed($type, self::TYPES);
-
-            // To uppercase
-            $type = strtoupper($type);
-
-            // Create class for work
-            $driver = "\\WPKG\\Drivers\\$type";
-            $factory = new $driver();
-
-            // Check for object
-            ArrayException::isObject($factory);
-
-        } catch (ArrayException $e) {}
+        $factory = match (strtolower($type)) {
+            'xml' => new XML(),
+            'yaml' => new YAML(),
+            'json' => new JSON(),
+            default => null,
+        };
+        if ($factory === null) {
+            return false;
+        }
 
         // Convert all boolean variables to text
         array_walk_recursive($array, function (&$value) {

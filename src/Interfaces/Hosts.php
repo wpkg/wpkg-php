@@ -16,5 +16,5 @@ interface Hosts
      * @param string|null $name - Hostname
      * @return array|string
      */
-    public function getHost(string $name = null);
+    public function getHost(?string $name = null);
 }
